@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<h1>Mot de passe</h1>
+<input id="mdp" type="password">
+<button onclick="verifier()">Vérifier</button>
+<p id="r"></p>
+<script>
+function verifier() {
+  const mdp = document.getElementById("mdp").value;
+  let avis = "Trop court";
+  if (mdp.length >= 8) avis = "Minimum atteint";
+  if (mdp.length >= 16) avis = "Bonne longueur";
+  document.getElementById("r").textContent = avis;
+}
+</script>
