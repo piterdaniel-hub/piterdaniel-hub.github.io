@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<h1>Calculatrice</h1>
+<input id="a" type="number">
+<input id="b" type="number">
+<button onclick="additionner()">+</button>
+<p id="r"></p>
+<script>
+function additionner() {
+  const a = Number(document.getElementById("a").value);
+  const b = Number(document.getElementById("b").value);
+  document.getElementById("r").textContent = a + b;
+}
+</script>
