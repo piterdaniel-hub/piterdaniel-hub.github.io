@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<h1>Table de multiplication</h1>
+<input id="nombre" type="number" value="7">
+<button onclick="afficher()">Afficher</button>
+<ul id="liste"></ul>
+
+<script>
+function afficher() {
+  const n = Number(document.getElementById("nombre").value);
+  const liste = document.getElementById("liste");
+  liste.innerHTML = "";
+  for (let i = 1; i <= 10; i++) {
+    liste.innerHTML += "<li>" + n + " x " + i + " = " + (n * i) + "</li>";
+  }
+}
+</script>
