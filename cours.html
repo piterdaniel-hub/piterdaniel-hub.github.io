@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours | Rwagaza Tech Solution</title>
+<style>
+body{margin:0;min-height:100vh;background:#0d0d0d;color:#d8d8d8;font-family:system-ui,sans-serif;font-size:17px;line-height:1.7}
+main{max-width:640px;margin:auto;padding:24px 18px}
+a{color:#f0a321}
+h1,h2{color:#fff}
+pre{background:#000;padding:12px;border-radius:8px;white-space:pre-wrap}
+button{display:block;width:100%;padding:14px;margin:8px 0;border:1px solid #a87416;border-radius:12px;background:#1b1b1e;color:#fff;font-size:17px}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">Retour à l'accueil</a>
+<div id="lecon"></div>
+<button id="avant">‹ Précédent</button>
+<button id="apres">Suivant ›</button>
+</main>
+<script>
+// [titre, cours, question, [réponses], numéro de la bonne réponse (0, 1 ou 2)]
+const cours = [
+["HTML : la structure",
+`<p>Le HTML est le squelette d'une page web. Il dit au navigateur ce qu'est chaque élément : un titre, un paragraphe, une image ou un lien.</p>
+<p>La plupart des éléments ont une balise d'ouverture et une balise de fermeture. La balise de fermeture contient le signe /.</p>
+<p>Une page complète a deux grandes parties. La partie <b>head</b> contient les informations, comme le titre de l'onglet. La partie <b>body</b> contient ce que le visiteur voit.</p>
+<pre>&lt;html&gt;
+&lt;head&gt;&lt;title&gt;Ma page&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Bonjour&lt;/h1&gt;
+  &lt;p&gt;Bienvenue chez moi.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+<p><b>Exercice :</b> crée une page avec un titre, deux paragraphes et un lien.</p>`,
+"Quelle balise fait un paragraphe ?", ["h1","p","a"], 1],
+["CSS : la décoration",
+`<p>Le CSS donne le style : couleurs, tailles, espaces et position. Sans CSS, une page reste très simple.</p>
+<p>Une règle CSS a un <b>sélecteur</b> (quoi décorer), puis des <b>propriétés</b> avec leurs valeurs entre accolades.</p>
+<pre>h1 {
+  color: orange;
+  text-align: center;
+}
+.boite {
+  padding: 16px;
+  border-radius: 12px;
+}</pre>
+<p>Un sélecteur qui commence par un point vise une <b>classe</b>. Tu peux donner la même classe à plusieurs éléments.</p>
+<p><b>Exercice :</b> mets ton titre en orange et le fond en noir.</p>`,
+"Quelle propriété change la couleur du texte ?", ["background","color","padding"], 1],
+["JavaScript : l'action",
+`<p>JavaScript fait réagir la page. Il peut changer un texte, afficher une partie cachée ou calculer un résultat.</p>
+<p>Une <b>variable</b> garde une valeur. Une <b>fonction</b> regroupe des instructions. Un <b>événement</b>, comme un toucher, peut lancer une fonction.</p>
+<pre>let score = 0;
+function ajouter() {
+  score = score + 1;
+  alert(score);
+}</pre>
+<p>Si rien ne se passe, vérifie les guillemets, les parenthèses et les accolades.</p>
+<p><b>Exercice :</b> ajoute un bouton qui appelle la fonction ajouter.</p>`,
+"Quel mot crée une variable qui peut changer ?", ["let","if","alert"], 0],
+["Algorithme : penser avant de coder",
+`<p>Un algorithme est une suite d'étapes claires pour résoudre un problème. Une recette de cuisine ressemble à un algorithme.</p>
+<p>Avant de coder, écris trois choses : les <b>données</b> de départ, les <b>étapes</b> et le <b>résultat</b> attendu.</p>
+<pre>Données : trois notes
+Étape 1 : additionner les notes
+Étape 2 : diviser par 3
+Résultat : la moyenne</pre>
+<p>Teste ensuite avec des nombres simples : 10, 12 et 14 donnent une moyenne de 12.</p>
+<p><b>Exercice :</b> écris les étapes pour trouver le plus grand de trois nombres.</p>`,
+"Quelle est la moyenne de 8, 10 et 12 ?", ["9","10","11"], 1],
+["Sécurité : protéger ses comptes",
+`<p>La plupart des vols de comptes passent par un mot de passe faible, réutilisé ou donné à un faux service.</p>
+<p>Utilise un mot de passe long et différent pour chaque compte. Active la validation en deux étapes.</p>
+<p>Avant de toucher un lien, lis bien l'adresse. Un message urgent qui demande un code doit t'alerter.</p>
+<pre>Règle d'or : un code reçu par SMS ne se partage jamais.</pre>
+<p><b>Exercice :</b> vérifie la validation en deux étapes sur ton WhatsApp.</p>`,
+"Un inconnu demande ton code SMS. Que fais-tu ?", ["Je l'envoie","Je refuse","J'en envoie la moitié"], 1]
+];
+
+let n = 0;
+function afficher() {
+  const c = cours[n];
+  document.getElementById("lecon").innerHTML =
+    `<h1>${c[0]}</h1><p>Leçon ${n + 1} sur ${cours.length}</p>${c[1]}<h2>Test</h2><p>${c[2]}</p>`;
+  c[3].forEach((reponse, i) => {
+    const b = document.createElement("button");
+    b.textContent = reponse;
+    b.onclick = () => b.textContent = reponse + (i === c[4] ? " ✅ Bravo" : " ❌ Essaie encore");
+    document.getElementById("lecon").appendChild(b);
+  });
+  document.getElementById("avant").hidden = n === 0;
+  document.getElementById("apres").hidden = n === cours.length - 1;
+  window.scrollTo(0, 0);
+}
+document.getElementById("avant").onclick = () => { n--; afficher(); };
+document.getElementById("apres").onclick = () => { n++; afficher(); };
+afficher();
+</script>
+</body>
+</html>
