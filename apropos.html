@@ -10,6 +10,7 @@ main{max-width:640px;margin:auto;padding:24px 18px}
 a{color:#f0a321}
 h1,h2{color:#fff}
 .carte{display:block;padding:16px;margin-bottom:12px;border:1px solid #a87416;border-radius:12px;background:#1b1b1e;text-decoration:none}
+#version{padding:12px 0;user-select:none}
 </style>
 </head>
 <body>
@@ -17,14 +18,35 @@ h1,h2{color:#fff}
 <a href="index.html">Retour à l'accueil</a>
 <h1>À propos</h1>
 <p>Rwagaza Tech Solution est un site pour apprendre l'informatique, créé par Daniel.</p>
+
 <h2>Ce que tu trouves ici</h2>
 <p>Des articles gratuits sur le web, la programmation, la sécurité et le téléphone.</p>
 <a class="carte" href="articles.html">Lire les articles ›</a>
+
 <h2>Contact</h2>
 <a class="carte" href="https://wa.me/243898560667">WhatsApp</a>
 <a class="carte" href="mailto:piterdaniel604@gmail.com">E-mail</a>
 <a class="carte" href="https://www.facebook.com/profile.php?id=61596270489126">Facebook</a>
-<p><small>Version 10</small></p>
+
+<p id="version"><small>Version 10</small></p>
+
+<section id="bio" hidden>
+  <h2>Ma biographie</h2>
+  <p>Je m'appelle Daniel. Je suis né à Bukavu, en RDC, où j'habite. Je suis le cadet d'une famille de 7 enfants.</p>
+  <p>Depuis mon enfance, je rêve de créer mon propre site. Mes grands frères sont informaticiens, et moi aussi j'ai appris beaucoup de choses dans ce domaine.</p>
+  <p>J'ai créé mon premier site à 18 ans : Rwagaza Tech Solution. J'ai ainsi réalisé mon rêve.</p>
+  <p>Aujourd'hui, mon site progresse. Peu de gens l'utilisent encore, mais je crois qu'un jour il comptera parmi les meilleurs.</p>
+  <p>L'informatique est le métier sur lequel je compte, et je veux mettre mon site à jour régulièrement.</p>
+  <p>Besoin d'aide en informatique ? <a href="https://wa.me/243898560667">Contacte-moi sur WhatsApp</a>.</p>
+</section>
 </main>
+
+<script>
+let touches = 0; // compte les touchers
+document.getElementById("version").onclick = () => {
+  touches = touches + 1;
+  if (touches === 5) document.getElementById("bio").hidden = false;
+};
+</script>
 </body>
 </html>
