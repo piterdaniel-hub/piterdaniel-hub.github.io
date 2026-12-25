@@ -94,7 +94,7 @@ function afficher() {
       <h2>À retenir</h2>
       <ul>${a[2].split("|").map(p => `<li>${texte(p)}</li>`).join("")}</ul>
       <h2>Exemple</h2><pre>${texte(a[3])}</pre>
-      <p><a href="#${n < articles.length ? n + 1 : ""}">Continuer ›</a></p>`;
+            <p><a href="#${n > 1 ? n - 1 : ""}">‹ Précédent</a> | <a href="#${n < articles.length ? n + 1 : ""}">Suivant ›</a></p>`;
   } else {
     page.innerHTML = `<a href="index.html">Retour à l'accueil</a>
       <h1>${articles.length} articles</h1>
