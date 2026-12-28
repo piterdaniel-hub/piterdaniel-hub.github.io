@@ -1,5 +1,5 @@
 // Version : change ce numéro à chaque grosse mise à jour du site
-const VERSION = "v12";
+const VERSION = "v13";
 const CACHE_PAGES = "pages-" + VERSION;
 const CACHE_STATIQUE = "statique-" + VERSION;
 const CACHE_IMAGES = "images-" + VERSION;
