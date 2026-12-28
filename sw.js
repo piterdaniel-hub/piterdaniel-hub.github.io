@@ -9,7 +9,8 @@ const PAGES = [
   "/", "/index.html", "/projets.html", "/projet.html", "/apprendre.html",
   "/galerie.html", "/outils.html", "/a-propos.html", "/contact.html",
   "/article1.html", "/confidentialite.html", "/offline.html",
-  "/en/", "/es/", "/pt/"
+    "/en/", "/es/", "/pt/",
+  "/articles.html", "/plus.js", "/cours.html", "/apropos.html"
 ];
 const STATIQUES = [
   "/style.css", "/lecons.js", "/galerie.js", "/projets-data.js",
