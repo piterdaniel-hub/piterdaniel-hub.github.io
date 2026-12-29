@@ -85,7 +85,8 @@ champ.onkeydown = e => { if (e.key === "Enter") repondre(); };
 document.querySelectorAll(".ex").forEach(b => b.onclick = () => {
   champ.value = b.textContent;
   repondre();
-});
+});const demande = new URLSearchParams(location.search).get("q");
+if (demande) { champ.value = demande; repondre(); }
 </script>
 </body>
 </html>
