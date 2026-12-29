@@ -9,17 +9,24 @@ body{margin:0;background:#0d0d0d;color:#eee;font-family:system-ui,sans-serif;lin
 main{max-width:640px;margin:auto;padding:20px 16px 90px}
 a{color:#f0a321}
 .msg{padding:12px 14px;border-radius:14px;margin:10px 0;background:#1b1b1e;white-space:pre-wrap;overflow-wrap:anywhere}
-.moi{background:#f0a321;color:#000;margin-left:20%}
+.moi{background:#f0a321;color:#000;margin-left:15%}
+pre{background:#000;padding:12px;border-radius:8px;white-space:pre-wrap}
+.petit{background:#1b1b1e;color:#fff;border:1px solid #a87416;margin:4px 4px 4px 0;padding:10px}
 .bas{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:12px;background:#000}
 input{flex:1;min-width:0;padding:14px;border-radius:12px;border:1px solid #a87416;background:#111;color:#fff;font-size:16px}
 button{padding:14px 18px;border:0;border-radius:12px;background:#f0a321;font-weight:700}
 </style>
 </head>
 <body>
-<main id="chat">
+<main>
 <a href="/index.html">Retour à l'accueil</a>
 <h1>🤖 Rwagaza AI</h1>
 <p style="color:#888;font-size:13px">L'IA peut se tromper. N'écris rien de privé.</p>
+<button class="petit ex">Mon téléphone est lent, que faire ?</button>
+<button class="petit ex">Apprends-moi les boucles en JavaScript</button>
+<button class="petit ex">Comment protéger mon Wi-Fi ?</button>
+<button class="petit" onclick="location.reload()">Nouvelle conversation</button>
+<div id="chat"></div>
 </main>
 <div class="bas"><input id="q" placeholder="Écris ta question"><button id="ok">Envoyer</button></div>
 <script>
@@ -28,38 +35,57 @@ const historique = [];
 const champ = document.getElementById("q");
 const bouton = document.getElementById("ok");
 
-function ajouter(texte, classe) {
-  const d = document.createElement("div");
+function creer(balise, texte, parent) {
+  const e = document.createElement(balise);
+  e.textContent = texte;
+  parent.appendChild(e);
+  return e;
+}
+function bulle(texte, classe) {
+  const d = creer("div", texte, document.getElementById("chat"));
   d.className = "msg " + classe;
-  d.textContent = texte;
-  document.getElementById("chat").appendChild(d);
   d.scrollIntoView();
   return d;
 }
-
+// Affiche le texte et met le code dans un cadre avec "Copier"
+function afficher(d, texte) {
+  d.textContent = "";
+  texte.split("```").forEach((partie, i) => {
+    if (i % 2 === 0) return creer("span", partie.trim(), d);
+    const code = partie.replace(/^\w*\n/, "").trim();
+    creer("pre", code, d);
+    const b = creer("button", "Copier", d);
+    b.className = "petit";
+    b.onclick = () => navigator.clipboard.writeText(code).then(() => b.textContent = "Copié ✅");
+  });
+}
 async function repondre() {
   const question = champ.value.trim();
   if (!question || bouton.disabled) return;
-  ajouter(question, "moi");
+  bulle(question, "moi");
   champ.value = "";
   bouton.disabled = true;
-  const bulle = ajouter("Je réfléchis…", "");
+  const d = bulle("Je réfléchis…", "");
   try {
     const r = await fetch(SERVEUR, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, historique })
     });
-    bulle.textContent = (await r.json()).reponse;
-    historique.push({ role: "user", texte: question }, { role: "model", texte: bulle.textContent });
+    const { reponse } = await r.json();
+    afficher(d, reponse);
+    historique.push({ role: "user", texte: question }, { role: "model", texte: reponse });
   } catch (e) {
-    bulle.textContent = "Pas de connexion. Réessaie.";
+    d.textContent = "Pas de connexion. Réessaie.";
   }
   bouton.disabled = false;
 }
-
 bouton.onclick = repondre;
 champ.onkeydown = e => { if (e.key === "Enter") repondre(); };
+document.querySelectorAll(".ex").forEach(b => b.onclick = () => {
+  champ.value = b.textContent;
+  repondre();
+});
 </script>
 </body>
 </html>
