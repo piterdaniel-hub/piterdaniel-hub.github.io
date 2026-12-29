@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Académie informatique | Rwagaza Tech Solution</title>
+<style>
+body{margin:0;background:#0d0d0d;color:#eee;font-family:system-ui,sans-serif;line-height:1.6}
+main{max-width:640px;margin:auto;padding:24px 18px}
+a{color:#f0a321}
+details{border:1px solid #a87416;border-radius:12px;background:#1b1b1e;padding:14px;margin:12px 0}
+summary{font-weight:700;font-size:18px}
+h3{color:#f0a321;margin:16px 0 4px}
+.lecon{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #333}
+.lecon span{flex:1}
+input[type=checkbox]{width:22px;height:22px}
+#recherche{box-sizing:border-box;width:100%;padding:14px;border-radius:12px;border:1px solid #a87416;background:#000;color:#fff;font-size:16px}
+progress{width:100%;height:16px;accent-color:#f0a321}
+.bouton{display:inline-block;padding:12px 16px;margin:6px 6px 6px 0;border:0;border-radius:12px;background:#f0a321;color:#000;font-weight:700;text-decoration:none;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<a href="/index.html">Retour à l'accueil</a>
+<h1>🎓 Académie informatique mondiale</h1>
+<p>Du débutant à l'expert. Apprends, fais le quiz, puis coche la leçon.</p>
+<progress id="barre" value="0"></progress>
+<p id="total"></p>
+<a id="continuer" class="bouton">▶ Continuer</a>
+<button id="zero" class="bouton">Recommencer</button>
+<input id="recherche" placeholder="Chercher une leçon">
+<div id="formations"></div>
+</main>
+<script>
+const formations = {
+"HTML":["Balises|Liens et images|Listes","Tableaux|Formulaires|Balises sémantiques","Accessibilité|Référencement|Audio et vidéo"],
+"CSS":["Couleurs|Textes|Marges","Flexbox|Grid|Téléphones","Animations|Variables|Organisation du code"],
+"JavaScript":["Variables|Conditions|Boucles","Fonctions|Tableaux et objets|DOM","Fetch et API|Asynchrone|Projet complet"],
+"Python":["Variables|Conditions|Boucles","Fonctions|Listes et dictionnaires|Fichiers","Classes|API|Automatisation"],
+"Cybersécurité":["Mots de passe|Arnaques|Mises à jour","Chiffrement|HTTPS|Sauvegardes","Failles web et protections|Journaux|Réponse aux incidents"],
+"Réseaux":["Internet|Adresse IP|Wi-Fi","DNS|DHCP|Routeurs","Sous-réseaux|Pare-feu|VPN"]
+};
+const niveaux = ["Débutant","Intermédiaire","Expert"];
+let faits = {};
+try { faits = JSON.parse(localStorage.getItem("academie")) || {}; } catch (e) {}
+const zone = document.getElementById("formations");
+const ia = q => "rwagaza-ai.html?q=" + encodeURIComponent(q);
+
+function creer(balise, classe, texte, parent) {
+  const e = document.createElement(balise);
+  e.className = classe;
+  e.textContent = texte;
+  parent.appendChild(e);
+  return e;
+}
+
+for (const [nom, parties] of Object.entries(formations)) {
+  const bloc = creer("details", "", "", zone);
+  bloc.dataset.nom = nom;
+  creer("summary", "", nom, bloc);
+  parties.forEach((liste, i) => {
+    creer("h3", "", niveaux[i], bloc);
+    liste.split("|").forEach(titre => {
+      const sujet = nom + " niveau " + niveaux[i] + " : " + titre;
+      const ligne = creer("div", "lecon", "", bloc);
+      const c = creer("input", "", "", ligne);
+      c.type = "checkbox";
+      c.dataset.cle = nom + "-" + i + "-" + titre;
+      c.checked = !!faits[c.dataset.cle];
+      creer("span", "", titre, ligne);
+      creer("a", "", "Leçon", ligne).href = ia("Donne-moi une leçon " + sujet + ". Avec un exemple et un exercice.");
+      creer("a", "", "Quiz", ligne).href = ia("Fais-moi un quiz sur " + sujet + ". Pose une seule question à la fois et corrige ma réponse.");
+      c.onchange = () => {
+        faits[c.dataset.cle] = c.checked;
+        sauver();
+      };
+    });
+  });
+}
+
+function compter() {
+  const cases = [...document.querySelectorAll("[data-cle]")];
+  const n = cases.filter(c => c.checked).length;
+  const barre = document.getElementById("barre");
+  barre.max = cases.length;
+  barre.value = n;
+  document.getElementById("total").textContent = n + " / " + cases.length + " leçons terminées";
+  document.querySelectorAll("details").forEach(d => {
+    const liste = [...d.querySelectorAll("[data-cle]")];
+    const p = Math.round(100 * liste.filter(c => c.checked).length / liste.length);
+    d.querySelector("summary").textContent = d.dataset.nom + " — " + p + " %";
+  });
+  const suivante = cases.find(c => !c.checked);
+  const bouton = document.getElementById("continuer");
+  bouton.hidden = !suivante;
+  if (suivante) bouton.href = suivante.parentElement.querySelector("a").href;
+}
+function sauver() {
+  try { localStorage.setItem("academie", JSON.stringify(faits)); } catch (e) {}
+  compter();
+}
+
+document.getElementById("zero").onclick = e => {
+  if (e.target.textContent !== "Confirmer ?") return e.target.textContent = "Confirmer ?";
+  faits = {};
+  document.querySelectorAll("[data-cle]").forEach(c => c.checked = false);
+  e.target.textContent = "Recommencer";
+  sauver();
+};
+document.getElementById("recherche").oninput = e => {
+  const mot = e.target.value.toLowerCase();
+  document.querySelectorAll("details").forEach(d => {
+    let trouve = 0;
+    d.querySelectorAll(".lecon").forEach(l => {
+      const ok = (d.dataset.nom + " " + l.textContent).toLowerCase().includes(mot);
+      l.style.display = ok ? "flex" : "none";
+      if (ok) trouve++;
+    });
+    d.hidden = !trouve;
+    d.open = !!mot && trouve > 0;
+  });
+};
+compter();
+</script>
+</body>
+</html>
