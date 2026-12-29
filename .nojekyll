@@ -1,0 +1,9 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.piterdaniel_hub.twa",
+        "sha256_cert_fingerprints": ["D6:03:F6:06:3E:68:F4:4E:B9:F9:2B:80:F8:0E:5F:75:EA:EE:6D:27:EE:57:DD:D4:C2:5E:E9:04:05:7A:C7:EC"]
+      }
+    }]
+    
