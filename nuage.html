@@ -5,12 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cloud Rwagaza</title>
 <style>
+:root{--or:#f0a321;--fond:#1b1b1e}
 body{margin:0;background:#0d0d0d;color:#eee;font-family:system-ui,sans-serif}
 main{max-width:640px;margin:auto;padding:20px 16px}
-a{color:#f0a321}
+a{color:var(--or)}
 input{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border:1px solid #a87416;border-radius:10px;background:#000;color:#fff;font-size:16px}
-button{padding:11px 14px;margin:4px 4px 4px 0;border:0;border-radius:10px;background:#f0a321;font-weight:700}
-.fichier{background:#1b1b1e;border-radius:12px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+button{padding:11px 14px;margin:4px 4px 4px 0;border:0;border-radius:10px;background:var(--or);font-weight:700}
+button:disabled{opacity:.5}
+progress{width:100%;accent-color:var(--or)}
+.fichier{background:var(--fond);border-radius:12px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -18,61 +21,112 @@ button{padding:11px 14px;margin:4px 4px 4px 0;border:0;border-radius:10px;backgr
 <a href="/index.html">Retour à l'accueil</a>
 <h1>☁️ Cloud Rwagaza</h1>
 <input id="code" type="password" placeholder="Ton code secret">
+<button id="voir">👁 Voir le code</button>
 <button id="ouvrir">Ouvrir / Actualiser</button>
-<input id="choix" type="file">
+<input id="choix" type="file" multiple>
 <button id="envoyer">⬆ Envoyer</button>
+<progress id="barre" max="100" value="0" hidden></progress>
 <p id="etat"></p>
+<input id="recherche" placeholder="Chercher un fichier">
 <div id="liste"></div>
 </main>
 <script>
+"use strict";
 const SERVEUR = "https://rwagaza-cloud.piterdaniel604.workers.dev";
 const $ = id => document.getElementById(id);
-const dire = t => $("etat").textContent = t;
+const dire = texte => $("etat").textContent = texte;
+let fichiers = [];
 
-async function appeler(chemin, options = {}) {
-  const r = await fetch(SERVEUR + chemin, { ...options, headers: { "X-Code": $("code").value, ...options.headers } });
+// 1. Transforme des octets en Ko ou Mo
+const taille = n => n < 1e6 ? Math.ceil(n / 1000) + " Ko" : (n / 1e6).toFixed(1) + " Mo";
+
+// 2. Parle au serveur
+async function appeler(chemin, methode = "GET") {
+  const r = await fetch(SERVEUR + chemin, { method: methode, headers: { "X-Code": $("code").value } });
   const data = await r.json();
   if (!r.ok) throw new Error(data.erreur);
   return data;
 }
+
+// 3. Envoie un fichier en montrant la progression
+async function envoyer(fichier) {
+  const contenu = await fichier.arrayBuffer();
+  return new Promise((reussi, echec) => {
+    const x = new XMLHttpRequest();
+    x.open("PUT", SERVEUR + "/");
+    x.setRequestHeader("X-Code", $("code").value);
+    x.setRequestHeader("X-Nom", encodeURIComponent(fichier.name));
+    x.upload.onprogress = e => $("barre").value = 100 * e.loaded / e.total;
+    x.onload = () => x.status === 200 ? reussi() : echec(new Error("refusé (" + x.status + ")"));
+    x.onerror = () => echec(new Error("connexion coupée"));
+    x.send(contenu);
+  });
+}
+
 function bouton(texte, parent, action) {
   const b = document.createElement("button");
   b.textContent = texte;
-  b.onclick = () => action(b);
+  b.onclick = async () => {
+    try { await action(b); } catch (e) { dire("Erreur : " + e.message); }
+  };
   parent.appendChild(b);
 }
+
+// 4. Affiche la liste, filtrée par la recherche
+function afficher() {
+  const mot = $("recherche").value.toLowerCase();
+  $("liste").textContent = "";
+  fichiers.filter(f => f.nom.toLowerCase().includes(mot)).forEach(f => {
+    const d = document.createElement("div");
+    d.className = "fichier";
+    d.textContent = f.nom + " (" + taille(f.taille) + ")";
+    d.appendChild(document.createElement("br"));
+    const lien = SERVEUR + "/f/" + f.id;
+    bouton("Télécharger", d, () => location.href = lien);
+    bouton("Partager", d, async b => {
+      if (navigator.share) return navigator.share({ title: f.nom, url: lien }).catch(() => {});
+      await navigator.clipboard.writeText(lien);
+      b.textContent = "Copié ✅";
+    });
+    bouton("Supprimer", d, async () => {
+      if (!confirm("Supprimer " + f.nom + " ?")) return;
+      await appeler("/f/" + f.id, "DELETE");
+      fichiers = fichiers.filter(x => x.id !== f.id);
+      afficher();
+    });
+    $("liste").appendChild(d);
+  });
+  const total = fichiers.reduce((somme, f) => somme + f.taille, 0);
+  dire(fichiers.length + " fichier(s), " + taille(total));
+}
+
 async function actualiser() {
   try {
     dire("Chargement…");
-    const fichiers = await appeler("/");
-    $("liste").textContent = "";
-    fichiers.forEach(f => {
-      const d = document.createElement("div");
-      d.className = "fichier";
-      d.textContent = f.nom + " (" + Math.ceil(f.taille / 1000) + " Ko)";
-      d.appendChild(document.createElement("br"));
-      const lien = SERVEUR + "/f/" + f.id;
-      bouton("Télécharger", d, () => location.href = lien);
-      bouton("Copier le lien", d, b => navigator.clipboard.writeText(lien).then(() => b.textContent = "Copié ✅"));
-      bouton("Supprimer", d, async () => {
-        if (!confirm("Supprimer " + f.nom + " ?")) return;
-        await appeler("/f/" + f.id, { method: "DELETE" });
-        d.remove();
-      });
-      $("liste").appendChild(d);
-    });
-    dire(fichiers.length + " fichier(s)");
+    fichiers = await appeler("/");
+    afficher();
   } catch (e) { dire("Erreur : " + e.message); }
 }
+
 $("ouvrir").onclick = actualiser;
+$("recherche").oninput = afficher;
+$("voir").onclick = () => $("code").type = $("code").type === "password" ? "text" : "password";
 $("envoyer").onclick = async () => {
-  const f = $("choix").files[0];
-  if (!f) return dire("Choisis un fichier.");
+  const choisis = [...$("choix").files];
+  if (!choisis.length) return dire("Choisis un fichier.");
+  if (choisis.some(f => f.size > 10e6)) return dire("10 Mo maximum par fichier.");
+  $("envoyer").disabled = $("barre").hidden = false;
+  $("envoyer").disabled = true;
   try {
-    dire("Envoi…");
-    await appeler("/", { method: "PUT", headers: { "X-Nom": encodeURIComponent(f.name) }, body: f });
-    dire("Envoyé ✅ Touche Actualiser dans une minute.");
+    for (const [i, f] of choisis.entries()) {
+      dire("Envoi " + (i + 1) + " / " + choisis.length);
+      await envoyer(f);
+    }
+    $("choix").value = "";
+    dire("Envoyé ✅ Actualise dans une minute.");
   } catch (e) { dire("Erreur : " + e.message); }
+  $("envoyer").disabled = false;
+  $("barre").hidden = true;
 };
 </script>
 </body>
