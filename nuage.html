@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Rwagaza</title>
+<style>
+body{margin:0;background:#0d0d0d;color:#eee;font-family:system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px}
+a{color:#f0a321}
+input{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border:1px solid #a87416;border-radius:10px;background:#000;color:#fff;font-size:16px}
+button{padding:11px 14px;margin:4px 4px 4px 0;border:0;border-radius:10px;background:#f0a321;font-weight:700}
+.fichier{background:#1b1b1e;border-radius:12px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<a href="/index.html">Retour à l'accueil</a>
+<h1>☁️ Cloud Rwagaza</h1>
+<input id="code" type="password" placeholder="Ton code secret">
+<button id="ouvrir">Ouvrir / Actualiser</button>
+<input id="choix" type="file">
+<button id="envoyer">⬆ Envoyer</button>
+<p id="etat"></p>
+<div id="liste"></div>
+</main>
+<script>
+const SERVEUR = "https://rwagaza-cloud.piterdaniel604.workers.dev";
+const $ = id => document.getElementById(id);
+const dire = t => $("etat").textContent = t;
+
+async function appeler(chemin, options = {}) {
+  const r = await fetch(SERVEUR + chemin, { ...options, headers: { "X-Code": $("code").value, ...options.headers } });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.erreur);
+  return data;
+}
+function bouton(texte, parent, action) {
+  const b = document.createElement("button");
+  b.textContent = texte;
+  b.onclick = () => action(b);
+  parent.appendChild(b);
+}
+async function actualiser() {
+  try {
+    dire("Chargement…");
+    const fichiers = await appeler("/");
+    $("liste").textContent = "";
+    fichiers.forEach(f => {
+      const d = document.createElement("div");
+      d.className = "fichier";
+      d.textContent = f.nom + " (" + Math.ceil(f.taille / 1000) + " Ko)";
+      d.appendChild(document.createElement("br"));
+      const lien = SERVEUR + "/f/" + f.id;
+      bouton("Télécharger", d, () => location.href = lien);
+      bouton("Copier le lien", d, b => navigator.clipboard.writeText(lien).then(() => b.textContent = "Copié ✅"));
+      bouton("Supprimer", d, async () => {
+        if (!confirm("Supprimer " + f.nom + " ?")) return;
+        await appeler("/f/" + f.id, { method: "DELETE" });
+        d.remove();
+      });
+      $("liste").appendChild(d);
+    });
+    dire(fichiers.length + " fichier(s)");
+  } catch (e) { dire("Erreur : " + e.message); }
+}
+$("ouvrir").onclick = actualiser;
+$("envoyer").onclick = async () => {
+  const f = $("choix").files[0];
+  if (!f) return dire("Choisis un fichier.");
+  try {
+    dire("Envoi…");
+    await appeler("/", { method: "PUT", headers: { "X-Nom": encodeURIComponent(f.name) }, body: f });
+    dire("Envoyé ✅ Touche Actualiser dans une minute.");
+  } catch (e) { dire("Erreur : " + e.message); }
+};
+</script>
+</body>
+</html>
