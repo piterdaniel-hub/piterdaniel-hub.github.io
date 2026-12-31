@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boutique | Rwagaza Tech Solution</title>
+<style>
+body{margin:0;background:#0d0d0d;color:#eee;font-family:system-ui,sans-serif;line-height:1.5}
+main{max-width:640px;margin:auto;padding:20px 16px}
+a,h2{color:#f0a321}
+input,select,textarea{box-sizing:border-box;width:100%;padding:12px;margin:5px 0;border:1px solid #a87416;border-radius:10px;background:#000;color:#fff;font-size:16px}
+button{padding:10px 14px;margin:3px;border:0;border-radius:10px;background:#f0a321;font-weight:700}
+.carte{background:#1b1b1e;border:1px solid #a87416;border-radius:12px;padding:14px;margin:10px 0}
+small{color:#999}
+</style>
+</head>
+<body>
+<main>
+<a href="/index.html">Retour à l'accueil</a>
+<h1>🛒 Boutique numérique</h1>
+<input id="recherche" placeholder="Chercher un produit ou service">
+<select id="categorie"></select>
+<div id="produits"></div>
+<h2>Mon panier</h2>
+<div id="panier"></div>
+<p id="total"></p>
+<h2>Ma commande</h2>
+<input id="nom" placeholder="Ton nom">
+<textarea id="besoin" rows="3" placeholder="Explique ton besoin"></textarea>
+<button id="commander">Commander sur WhatsApp</button>
+<h2>🔒 Paiement</h2>
+<p>1. Envoie ta commande. 2. Reçois le prix, le délai et le numéro de paiement. 3. Paie seulement après accord. Ne partage jamais ton PIN ni un code SMS.</p>
+</main>
+<script>
+"use strict";
+// prix en dollars ; 0 = sur devis
+const produits = [
+{id:"html", cat:"Formations", nom:"Formation HTML et CSS", texte:"Cours accompagnés pour débutants", prix:0},
+{id:"js", cat:"Formations", nom:"Formation JavaScript", texte:"Rendre une page interactive", prix:0},
+{id:"modele", cat:"Modèles", nom:"Modèle de site web", texte:"Page adaptée au téléphone", prix:0},
+{id:"site", cat:"Services", nom:"Création de site web", texte:"Site sur mesure", prix:0},
+{id:"aide", cat:"Services", nom:"Assistance informatique", texte:"Aide pour téléphone ou ordinateur", prix:0}
+];
+const $ = id => document.getElementById(id);
+const tarif = n => n ? n + " $" : "Sur devis";
+let panier = {};
+try { panier = JSON.parse(localStorage.getItem("panier")) || {}; } catch (e) {}
+
+function creer(balise, texte, parent) {
+  const e = document.createElement(balise);
+  e.textContent = texte;
+  parent.appendChild(e);
+  return e;
+}
+const lignes = () => produits.filter(p => panier[p.id]).map(p => ({ ...p, qte: panier[p.id] }));
+
+function changer(id, n) {
+  panier[id] = Math.max(0, Math.min(20, (panier[id] || 0) + n));
+  if (!panier[id]) delete panier[id];
+  try { localStorage.setItem("panier", JSON.stringify(panier)); } catch (e) {}
+  afficherPanier();
+}
+
+function afficherProduits() {
+  const mot = $("recherche").value.toLowerCase();
+  const cat = $("categorie").value;
+  $("produits").textContent = "";
+  produits
+    .filter(p => (!cat || p.cat === cat) && (p.nom + " " + p.texte).toLowerCase().includes(mot))
+    .forEach(p => {
+      const d = creer("div", "", $("produits"));
+      d.className = "carte";
+      creer("b", p.nom, d);
+      creer("p", p.texte, d);
+      creer("small", p.cat + " · " + tarif(p.prix) + " ", d);
+      creer("button", "Ajouter", d).onclick = () => changer(p.id, 1);
+    });
+}
+
+function afficherPanier() {
+  $("panier").textContent = "";
+  lignes().forEach(p => {
+    const d = creer("div", p.nom + " × " + p.qte + " ", $("panier"));
+    creer("button", "−", d).onclick = () => changer(p.id, -1);
+    creer("button", "+", d).onclick = () => changer(p.id, 1);
+  });
+  const total = lignes().reduce((s, p) => s + p.prix * p.qte, 0);
+  const devis = lignes().some(p => !p.prix);
+  $("total").textContent = lignes().length ? "Total : " + total + " $" + (devis ? " + articles sur devis" : "") : "Panier vide";
+}
+
+creer("option", "Toutes les catégories", $("categorie")).value = "";
+new Set(produits.map(p => p.cat)).forEach(c => creer("option", c, $("categorie")).value = c);
+$("recherche").oninput = $("categorie").onchange = afficherProduits;
+
+$("commander").onclick = () => {
+  if (!lignes().length) return alert("Ajoute d'abord un article.");
+  const nom = $("nom").value.trim();
+  if (!nom) return alert("Écris ton nom.");
+  const message = [
+    "Commande RTS-" + Date.now().toString().slice(-6),
+    "Client : " + nom,
+    ...lignes().map(p => "- " + p.nom + " × " + p.qte + " : " + tarif(p.prix)),
+    $("total").textContent,
+    "Besoin : " + ($("besoin").value.trim() || "à préciser")
+  ].join("\n");
+  location.href = "https://wa.me/243898560667?text=" + encodeURIComponent(message);
+};
+afficherProduits();
+afficherPanier();
+</script>
+</body>
+</html>
